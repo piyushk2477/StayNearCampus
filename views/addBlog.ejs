@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>Add New Blog</title>
+
+    <!-- Pixel Font -->
+    <link href="https://fonts.googleapis.com" rel="preconnect"/>
+    <link crossorigin href="https://fonts.gstatic.com" rel="preconnect"/>
+    <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Quill Editor CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+  </head>
+  <body class="bg-white font-[VT323]">
+
+    <%- include('./partials/nav') %>
+
+    <div class="max-w-3xl mx-auto mt-12 p-6 border-4 border-black shadow-[6px_6px_0px_black] bg-yellow-50 rounded-none">
+      <h1 class="text-3xl font-bold mb-6 uppercase border-2 border-black px-2 py-1 shadow-[4px_4px_0px_black]">Add New Blog</h1>
+
+      <form action="/blog" method="post" enctype="multipart/form-data" class="flex flex-col gap-6">
+
+        <!-- Cover Image -->
+        <div class="flex flex-col">
+          <label for="coverImage" class="mb-2 font-bold uppercase border-b-2 border-black">Cover Image</label>
+          <input type="file" id="coverImage" name="coverImage" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none" accept="image/*"/>
+          <img id="coverImagePreview" class="mt-2 hidden w-40 border-2 border-black"/>
+        </div>
+
+        <!-- Image1 -->
+        <div class="flex flex-col">
+          <label for="Image1" class="mb-2 font-bold uppercase border-b-2 border-black">Image1</label>
+          <input type="file" id="Image1" name="Image1" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none" accept="image/*"/>
+          <img id="Image1Preview" class="mt-2 hidden w-40 border-2 border-black"/>
+        </div>
+
+        <!-- Image2 -->
+        <div class="flex flex-col">
+          <label for="Image2" class="mb-2 font-bold uppercase border-b-2 border-black">Image2</label>
+          <input type="file" id="Image2" name="Image2" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none" accept="image/*"/>
+          <img id="Image2Preview" class="mt-2 hidden w-40 border-2 border-black"/>
+        </div>
+
+        <!-- Image3 -->
+        <div class="flex flex-col">
+          <label for="Image3" class="mb-2 font-bold uppercase border-b-2 border-black">Image3</label>
+          <input type="file" id="Image3" name="Image3" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none" accept="image/*"/>
+          <img id="Image3Preview" class="mt-2 hidden w-40 border-2 border-black"/>
+        </div>
+
+        <!-- Title -->
+        <div class="flex flex-col">
+          <label for="title" class="mb-2 font-bold uppercase border-b-2 border-black">Title</label>
+          <input type="text" id="title" name="title" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none"/>
+        </div>
+
+        <!-- Category -->
+        <div class="flex flex-col">
+          <label for="category" class="mb-2 font-bold uppercase border-b-2 border-black">Category</label>
+          <input type="text" id="category" name="category" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none"/>
+        </div>
+
+        <!-- Address -->
+        <div class="flex flex-col">
+          <label for="address" class="mb-2 font-bold uppercase border-b-2 border-black">Address</label>
+          <input type="text" id="address" name="address" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none"/>
+        </div>
+
+        <!-- Google Map -->
+        <div class="flex flex-col">
+          <label for="googlemap" class="mb-2 font-bold uppercase border-b-2 border-black">Google Map</label>
+          <input type="text" id="googlemap" name="googlemap" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none"/>
+        </div>
+
+        <!-- Prize -->
+        <div class="flex flex-col">
+          <label for="prize" class="mb-2 font-bold uppercase border-b-2 border-black">Prize</label>
+          <input type="text" id="prize" name="prize" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none"/>
+        </div>
+
+        <!-- Room Type -->
+        <div class="flex flex-col">
+          <label for="roomtype" class="mb-2 font-bold uppercase border-b-2 border-black">Room Type</label>
+          <input type="text" id="roomtype" name="roomtype" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none"/>
+        </div>
+
+        <!-- Contact -->
+        <div class="flex flex-col">
+          <label for="contact" class="mb-2 font-bold uppercase border-b-2 border-black">Contact</label>
+          <input type="text" id="contact" name="contact" 
+                 class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none"/>
+        </div>
+
+        <!-- Description (Quill) -->
+        <div class="flex flex-col">
+          <label class="mb-2 font-bold uppercase border-b-2 border-black">Description</label>
+          <div id="editor" class="border-2 border-black p-2 shadow-[4px_4px_0px_black] min-h-[200px]"></div>
+          <textarea id="description" name="description" class="hidden"></textarea>
+        </div>
+        
+<!-- College Dropdown -->
+<div class="flex flex-col">
+  <label for="college" class="mb-2 font-bold uppercase border-b-2 border-black">
+    College
+  </label>
+  <select id="college" name="college"
+          class="border-2 border-black p-2 shadow-[4px_4px_0px_black] focus:outline-none">
+    <option value="">-- Select College --</option>
+    <option value="VIT">VIT</option>
+    <option value="IIT Delhi">IIT Delhi</option>
+    <option value="IIT Bombay">IIT Bombay</option>
+    <option value="BITS Pilani">BITS Pilani</option>
+    <!-- Add more colleges as needed -->
+  </select>
+</div>
+
+        <!-- Submit -->
+        <div>
+          <button type="submit" 
+                  class="bg-white border-4 border-black shadow-[6px_6px_0px_black] 
+                         hover:translate-x-1 hover:translate-y-1 transition-all px-6 py-2 font-bold uppercase">
+            Submit
+          </button>
+        </div>
+
+      </form>
+    </div>
+
+    <%- include('./partials/scripts') %>
+
+    <!-- Image Preview Script -->
+    <script>
+      function previewImage(inputId, previewId) {
+        const input = document.getElementById(inputId);
+        const preview = document.getElementById(previewId);
+        input.addEventListener("change", () => {
+          const file = input.files[0];
+          if (file) {
+            preview.src = URL.createObjectURL(file);
+            preview.classList.remove("hidden");
+          }
+        });
+      }
+
+      previewImage("coverImage", "coverImagePreview");
+      previewImage("Image1", "Image1Preview");
+      previewImage("Image2", "Image2Preview");
+      previewImage("Image3", "Image3Preview");
+    </script>
+
+    <!-- Quill Initialization Script -->
+    <script>
+      const quill = new Quill('#editor', {
+        theme: 'snow',
+        placeholder: 'Write your blog here...',
+        modules: {
+          toolbar: [
+            [{ header: [1, 2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            ['link', 'image'],
+            ['clean']
+          ]
+        }
+      });
+
+      // Copy Quill HTML into hidden textarea on submit
+      document.querySelector('form').addEventListener('submit', () => {
+        document.getElementById('description').value = quill.root.innerHTML;
+      });
+    </script>
+  </body>
+</html>

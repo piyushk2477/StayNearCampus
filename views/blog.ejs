@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title><%= blog.title %></title>
+
+<!-- Fonts & Tailwind -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+html { scroll-behavior:smooth; }
+body {
+  background:#f7fafc;        /* light neutral bg */
+  font-family: system-ui, sans-serif;
+  overflow-x:hidden;
+}
+
+/* --- Fade-up animation --- */
+.fade-up{opacity:0;transform:translateY(24px);transition:all .6s ease;}
+.fade-up.show{opacity:1;transform:translateY(0);}
+
+/* --- Floating shapes for subtle décor --- */
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+.shape{position:absolute;opacity:.4;animation:float 7s ease-in-out infinite;}
+.shape.triangle{border-left:14px solid transparent;border-right:14px solid transparent;border-bottom:24px solid #38bdf8;}
+.shape.square{width:18px;height:18px;background:#818cf8;}
+.shape.circle{width:18px;height:18px;border-radius:50%;background:#34d399;}
+
+/* --- Card styles --- */
+.blog-card{
+  background:white;
+  border-radius:1.5rem;
+  box-shadow:0 12px 28px rgba(0,0,0,.12);
+  transition:transform .3s ease,box-shadow .3s ease;
+}
+.blog-card:hover{transform:translateY(-4px);box-shadow:0 18px 36px rgba(0,0,0,.18);}
+
+.info-block{
+  background:linear-gradient(135deg,#e0f2fe,#f0f9ff);
+  padding:1rem;text-align:center;border-radius:1rem;
+  transition:transform .3s ease, background .3s ease;
+  cursor:pointer;
+}
+.info-block:hover{transform:translateY(-3px);background:linear-gradient(135deg,#dbeafe,#bfdbfe);}
+
+/* --- Gallery grid --- */
+.image-gallery{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(110px,1fr));
+  gap:.75rem;
+}
+.image-gallery img{
+  width:100%;height:110px;object-fit:cover;
+  border-radius:1rem;
+  cursor:pointer;
+  transition:transform .3s ease;
+}
+.image-gallery img:hover{transform:scale(1.06);}
+
+/* --- Lightbox --- */
+#lightbox{
+  display:none;
+  position:fixed;inset:0;
+  background:rgba(15,23,42,.85);  /* dark but not pure black */
+  backdrop-filter:blur(2px);
+  align-items:center;justify-content:center;
+  z-index:50;flex-direction:column;
+}
+#lightbox img{
+  max-height:75%;
+  max-width:85%;
+  border-radius:1rem;
+  box-shadow:0 16px 40px rgba(0,0,0,.6);
+  transition:transform .3s ease;
+}
+#lightbox-controls{
+  margin-top:1rem;display:flex;gap:1rem;
+}
+#lightbox-controls button{
+  background:white;border:none;
+  padding:.5rem 1rem;
+  border-radius:.5rem;
+  font-weight:600;
+  cursor:pointer;
+  transition:transform .2s ease, background .2s ease;
+}
+#lightbox-controls button:hover{
+  transform:scale(1.08);
+  background:#e2e8f0;
+}
+
+/* Quill content */
+.ql-editor h1{font-size:2rem;margin:1rem 0 .5rem;}
+.ql-editor h2{font-size:1.5rem;margin:1rem 0 .5rem;}
+.ql-editor p{margin-bottom:.75rem;line-height:1.75;}
+
+.comment-card{
+  background:#ffffff;
+  border-radius:1rem;
+  padding:1rem;
+  box-shadow:0 8px 20px rgba(0,0,0,.08);
+  transition:transform .3s ease;
+}
+.comment-card:hover{transform:translateY(-2px);}
+</style>
+</head>
+
+<body>
+<%- include('./partials/nav') %>
+
+<!-- floating shapes -->
+<div class="shape triangle top-20 left-10"></div>
+<div class="shape square top-40 right-20"></div>
+<div class="shape circle top-60 left-1/2"></div>
+
+<div class="container mx-auto px-4 py-12 max-w-6xl space-y-12">
+
+  <!-- Blog Card -->
+  <div class="blog-card p-8 fade-up">
+    <h1 class="text-4xl md:text-5xl font-bold text-center mb-6 font-[VT323] text-gray-900">
+      <%= blog.title %>
+    </h1>
+
+    <% if (blog.coverImageURL) { %>
+      <div class="mb-6 rounded-xl overflow-hidden">
+        <img src="<%= blog.coverImageURL %>" alt="<%= blog.title %>"
+             class="w-full h-64 object-cover rounded-xl shadow-lg hover:scale-105 transition-transform">
+      </div>
+    <% } %>
+
+    <!-- Info blocks -->
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4 mb-6">
+      <div class="info-block">🏷 <strong>Category:</strong><br><%= blog.category %></div>
+      <div class="info-block">📍 <strong>Address:</strong><br><%= blog.address %></div>
+      <div class="info-block">🗺 <strong>Map:</strong><br><a href="<%= blog.googlemap %>" class="text-blue-600 underline" target="_blank">View</a></div>
+      <div class="info-block">🛏 <strong>Room Type:</strong><br><%= blog.roomtype %></div>
+      <div class="info-block">💰 <strong>Price:</strong><br><%= blog.prize %></div>
+      <div class="info-block">📞 <strong>Contact:</strong><br><%= blog.contact %></div>
+    </div>
+
+    <!-- Extra Images -->
+    <% if (blog.Image1URL || blog.Image2URL || blog.Image3URL) { %>
+      <div class="image-gallery mb-6">
+        <% const imgs = [blog.Image1URL, blog.Image2URL, blog.Image3URL].filter(Boolean); %>
+        <% imgs.forEach((img, idx) => { %>
+          <img src="<%= img %>" alt="Extra Image <%= idx+1 %>" onclick="openLightbox(<%= idx %>)">
+        <% }) %>
+      </div>
+    <% } %>
+
+    <!-- Lightbox -->
+    <div id="lightbox">
+      <img id="lightboxImg">
+      <div id="lightbox-controls">
+        <button onclick="prevImage()">Prev</button>
+        <button onclick="nextImage()">Next</button>
+        <button onclick="closeLightbox()">Close</button>
+      </div>
+    </div>
+
+    <!-- Blog Body -->
+    <div class="ql-editor text-lg leading-relaxed mb-6">
+      <%- blog.description %>
+    </div>
+
+    <!-- Author -->
+    <div class="flex items-center gap-4">
+      <img src="<%= blog.createdBy.profileImageURL %>" class="w-12 h-12 rounded-full shadow-md">
+      <span class="font-semibold text-lg"><%= blog.createdBy.fullName %></span>
+    </div>
+  </div>
+
+  <!-- Comments -->
+  <div class="blog-card p-8 fade-up">
+    <h2 class="text-2xl font-bold mb-6">💬 Comments (<%= comments.length %>)</h2>
+    <% if (locals.user) { %>
+      <form action="/blog/comment/<%= blog._id %>" method="post"
+            class="mb-6 flex flex-col sm:flex-row gap-3">
+        <input type="text" name="content" placeholder="Write your comment..."
+               class="flex-grow border p-3 rounded-lg focus:outline-none text-lg">
+        <button type="submit"
+                class="bg-gradient-to-r from-blue-600 to-indigo-500 text-white px-6 py-3 rounded-lg shadow-md hover:scale-105 transition-transform">
+          Add
+        </button>
+      </form>
+    <% } else { %>
+      <p class="text-gray-500 mb-6">Login to add a comment.</p>
+    <% } %>
+
+    <div class="space-y-4">
+      <% comments.forEach(comment => { %>
+        <div class="flex items-start gap-4 comment-card">
+          <img src="<%= comment.createdBy.profileImageURL %>" class="w-10 h-10 rounded-full">
+          <div>
+            <span class="font-semibold"><%= comment.createdBy.fullName %></span>
+            <p class="text-gray-700 whitespace-pre-line"><%= comment.content %></p>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<script>
+const imgsAll = [<% [blog.coverImageURL, blog.Image1URL, blog.Image2URL, blog.Image3URL].filter(Boolean).forEach((i,idx) => { %>'<%= i %>'<% if(idx !== [blog.coverImageURL, blog.Image1URL, blog.Image2URL, blog.Image3URL].filter(Boolean).length-1){ %>,<% } %><% }) %>];
+let currentIndex = 0;
+function openLightbox(i){ currentIndex=i; document.getElementById('lightboxImg').src=imgsAll[currentIndex]; document.getElementById('lightbox').style.display='flex'; }
+function nextImage(){ currentIndex=(currentIndex+1)%imgsAll.length; document.getElementById('lightboxImg').src=imgsAll[currentIndex]; }
+function prevImage(){ currentIndex=(currentIndex-1+imgsAll.length)%imgsAll.length; document.getElementById('lightboxImg').src=imgsAll[currentIndex]; }
+function closeLightbox(){ document.getElementById('lightbox').style.display='none'; }
+
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('show'); });
+},{threshold:0.2});
+document.querySelectorAll('.fade-up').forEach(el=>observer.observe(el));
+</script>
+
+<%- include('./partials/scripts') %>
+</body>
+</html>

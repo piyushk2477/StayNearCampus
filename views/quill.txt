@@ -1,0 +1,74 @@
+first----installnpm i sanitize-html
+second-----in add blog--
+in head__
+    <!-- Quill Editor CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+
+      <!-- Description (Quill) -->
+        <div class="flex flex-col">
+          <label class="mb-2 font-bold uppercase border-b-2 border-black">Description</label>
+          <div id="editor" class="border-2 border-black p-2 shadow-[4px_4px_0px_black] min-h-[200px]"></div>
+          <textarea id="description" name="description" class="hidden"></textarea>
+        </div>
+
+       niche--- <script>
+      const quill = new Quill('#editor', {
+        theme: 'snow',
+        placeholder: 'Write your blog here...',
+        modules: {
+          toolbar: [
+            [{ header: [1, 2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ list: 'ordered' }, { list: 'bullet' }],
+            ['link', 'image'],
+            ['clean']
+          ]
+        }
+      });
+
+      // Copy Quill HTML into hidden textarea on submit
+      document.querySelector('form').addEventListener('submit', () => {
+        document.getElementById('description').value = quill.root.innerHTML;
+      });
+
+
+
+ in blog___
+
+ head--<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet"/>     
+ in script--- 
+  /* Quill content overrides */
+  .ql-editor h1 { font-size: 2.25rem; margin-top: 1rem; margin-bottom: 0.5rem; }
+  .ql-editor h2 { font-size: 1.75rem; margin-top: 1rem; margin-bottom: 0.5rem; }
+  .ql-editor h3 { font-size: 1.5rem; margin-top: 1rem; margin-bottom: 0.5rem; }
+  .ql-editor p { margin-bottom: 0.5rem; line-height: 1.6; }
+
+
+    <div class="ql-editor max-w-none text-lg leading-relaxed prose-headings:font-bold prose-p:mb-4">
+          <%- blog.description %>
+        </div>
+
+
+in route----
+
+const sanitizeHtml = require("sanitize-html");  --uper
+
+
+    
+  const sanitizedBody = sanitizeHtml(description, {
+    allowedTags: sanitizeHtml.defaults.allowedTags.concat([
+      "img","h1","h2","h3","u","s","li","ol","ul","span","br","div"
+    ]),
+    allowedAttributes: {
+      "*": ["style","class"],
+      a: ["href","target","rel"],
+      img: ["src","alt"],
+      span: ["style"],
+      div: ["style"]
+    }
+  });
+----in post async,,,,,
+
+
+ description: sanitizedBody,----in blog
